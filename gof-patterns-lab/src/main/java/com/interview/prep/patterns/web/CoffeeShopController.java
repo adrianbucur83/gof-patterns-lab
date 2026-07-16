@@ -1,0 +1,66 @@
+package com.interview.prep.patterns.web;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.interview.prep.patterns.domain.Coffee;
+import com.interview.prep.patterns.domain.Customer;
+import com.interview.prep.patterns.domain.Order;
+import com.interview.prep.patterns.service.OrderService;
+
+@RestController
+@RequestMapping("/api")
+public class CoffeeShopController {
+
+	private final OrderService orderService;
+
+	public CoffeeShopController(OrderService orderService) {
+		this.orderService = orderService;
+	}
+
+	@GetMapping("/health")
+	public String health() {
+		return "ok";
+	}
+
+	@GetMapping("/customers")
+	public List<Customer> customers() {
+		return orderService.listCustomers();
+	}
+
+	@GetMapping("/customers/{id}")
+	public Customer customer(@PathVariable Long id) {
+		return orderService.getCustomer(id);
+	}
+
+	@GetMapping("/coffees")
+	public List<Coffee> coffees() {
+		return orderService.listCoffees();
+	}
+
+	@GetMapping("/coffees/{id}")
+	public Coffee coffee(@PathVariable Long id) {
+		return orderService.getCoffee(id);
+	}
+
+	@GetMapping("/orders")
+	public List<Order> orders() {
+		return orderService.listOrders();
+	}
+
+	@GetMapping("/orders/{id}")
+	public Order order(@PathVariable Long id) {
+		return orderService.getOrder(id);
+	}
+
+	@PostMapping("/orders")
+	public Order placeOrder(@RequestBody CreateOrderRequest request) {
+		return orderService.placeOrder(request);
+	}
+}

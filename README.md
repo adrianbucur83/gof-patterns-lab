@@ -1,0 +1,78 @@
+# Interview Prep — GoF Design Patterns Lab
+
+Hands-on Spring Boot lab for technical interview prep. We evolve a single sample app from plain POJOs through all 23 Gang of Four patterns — one pattern per step, with code that shows **when it helps** and **when it hurts**.
+
+## Sample domain: Coffee Shop
+
+A small order system we can grow without changing the story:
+
+| Concept   | Role                                      |
+|-----------|-------------------------------------------|
+| `Coffee`  | Drink with size, milk, extras              |
+| `Order`   | Line items + total                         |
+| `Customer`| Who placed the order                       |
+| `Barista` | Prepares drinks (later: strategies, states) |
+
+Starts as dumb data classes; patterns layer on as real pain appears (too many `if/else`, tight coupling, duplication).
+
+## Project
+
+```
+gof-patterns-lab/   ← Spring Boot 4 + Java 17 + Web
+```
+
+```bash
+cd gof-patterns-lab
+./mvnw spring-boot:run
+```
+
+## Pattern roadmap (23 GoF)
+
+Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org/system-design/gang-of-four-gof-design-patterns/)
+
+### Creational (5)
+| # | Pattern          | Coffee-shop hook                          | Status |
+|---|------------------|-------------------------------------------|--------|
+| 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ⬜     |
+| 2 | Abstract Factory | Win/Mac UI kits → “menu themes”           | ⬜     |
+| 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
+| 4 | Prototype        | Clone a “usual” order                     | ⬜     |
+| 5 | Builder          | Custom drink step-by-step                 | ⬜     |
+
+### Structural (7)
+| # | Pattern   | Coffee-shop hook              | Status |
+|---|-----------|-------------------------------|--------|
+| 6 | Adapter     | Legacy POS → our `Order` API  | ⬜     |
+| 7 | Bridge      | Drink abstraction vs brewer   | ⬜     |
+| 8 | Composite   | Combo = drink + pastry tree   | ⬜     |
+| 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
+| 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
+| 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
+| 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
+
+### Behavioral (11)
+| # | Pattern              | Coffee-shop hook           | Status |
+|---|----------------------|----------------------------|--------|
+| 13| Chain of Responsibility | Discount rules chain    | ⬜     |
+| 14| Command              | Undoable “add item”        | ⬜     |
+| 15| Interpreter          | Mini “size+shots” grammar  | ⬜     |
+| 16| Iterator             | Walk order line items      | ⬜     |
+| 17| Mediator             | Order hub vs barista/cash  | ⬜     |
+| 18| Memento              | Undo order edits           | ⬜     |
+| 19| Observer             | Order status notifications | ⬜     |
+| 20| State                | Order: NEW → PAID → READY  | ⬜     |
+| 21| Strategy             | Card / cash / wallet pay   | ⬜     |
+| 22| Template Method      | Brew algorithm skeleton    | ⬜     |
+| 23| Visitor              | Tax / nutrition on items   | ⬜     |
+
+## How we work each pattern
+
+1. **Before** — Show the smell (messy code in `baseline/` or a tagged commit).
+2. **Pattern** — Minimal refactor; keep it interview-sized.
+3. **After** — What improved (extensibility, SRP, testability).
+4. **Downsides** — Indirection, overkill, testing cost, “pattern for pattern’s sake”.
+5. **Interview line** — One sentence + when you’d skip it.
+
+## Client tailoring
+
+Each client/niche gets a branch or subfolder later (e.g. fintech → payment patterns first). The coffee shop stays the default teaching story.
