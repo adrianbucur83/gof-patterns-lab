@@ -35,7 +35,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 |---|------------------|-------------------------------------------|--------|
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
-| 3 | Singleton        | One `OrderNumberGenerator`                | ✅     |
+| 3 | Singleton        | One `OrderNumberGenerator`                | ✅ `pattern/03-singleton` |
 | 4 | Prototype        | Clone a “usual” order                     | ⬜     |
 | 5 | Builder          | Custom drink step-by-step                 | ⬜     |
 
