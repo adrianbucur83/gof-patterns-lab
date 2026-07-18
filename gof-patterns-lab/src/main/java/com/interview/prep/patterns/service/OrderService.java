@@ -91,4 +91,10 @@ public class OrderService {
 		order.setTotal(total);
 		return store.saveOrder(order);
 	}
+
+	/** Reorder: clone an existing order via Prototype ({@link Order#copyAsNew()}). */
+	public Order reorder(Long orderId) {
+		Order prototype = getOrder(orderId);
+		return store.saveOrder(prototype.copyAsNew());
+	}
 }

@@ -36,7 +36,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ✅ `pattern/03-singleton` |
-| 4 | Prototype        | Clone a “usual” order                     | ⬜     |
+| 4 | Prototype        | Clone a “usual” order                     | ✅     |
 | 5 | Builder          | Custom drink step-by-step                 | ⬜     |
 
 ### Step 1 notes — Factory Method (simple factory form)
@@ -80,6 +80,13 @@ DineInKitFactory           → ceramic no lid, table-qr +2
 - **Useful when:** one shared resource must exist (config cache, id sequence, connection broker) and you don’t have a DI container.
 - **Hurts when:** hidden global state, painful tests, parallel suites sharing mutable sequence. Prefer Spring `@Component` (singleton scope) in real apps.
 - **Interview line:** “Singleton guarantees one instance; in Spring the container already does that — hand-roll it only when you need a classic JVM-wide instance outside DI.”
+
+### Step 4 notes — Prototype
+
+- **Idea:** `Order.copyAsNew()` clones customer, items, total, kit extras into a fresh `NEW` order (no id). `POST /api/orders/{id}/reorder` saves the clone.
+- **Useful when:** creating from scratch is costly/verbose and you mostly need a variation of an existing object (templates, “order again”, game entities).
+- **Hurts when:** deep graphs with shared mutable state — shallow copies bite; often a plain mapper/DTO copy is clearer.
+- **Interview line:** “Prototype clones a configured object instead of rebuilding it; use it for templates, not as a substitute for a constructor.”
 
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |

@@ -101,4 +101,23 @@ public class Order {
 	public void setLoyaltyPerk(String loyaltyPerk) {
 		this.loyaltyPerk = loyaltyPerk;
 	}
+
+	/**
+	 * Prototype: clone this order as a fresh NEW order (no id — store assigns one).
+	 * Line items are copied; mutable list is not shared with the original.
+	 */
+	public Order copyAsNew() {
+		Order copy = new Order();
+		copy.setCustomerId(customerId);
+		copy.setCustomerName(customerName);
+		copy.setStatus(OrderStatus.NEW);
+		copy.setCreatedAt(LocalDateTime.now());
+		copy.setTotal(total);
+		copy.setCup(cup);
+		copy.setLoyaltyPerk(loyaltyPerk);
+		for (OrderLineItem item : items) {
+			copy.addItem(item);
+		}
+		return copy;
+	}
 }
