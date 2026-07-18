@@ -93,6 +93,11 @@ public class CoffeeShopController {
 		return orderService.placeCombo(request);
 	}
 
+	@PostMapping("/orders/decorated")
+	public Order placeDecoratedDrink(@RequestBody DecoratedDrinkOrderRequest request) {
+		return orderService.placeDecoratedDrink(request);
+	}
+
 	@PostMapping("/orders/{id}/reorder")
 	public Order reorder(@PathVariable Long id) {
 		return orderService.reorder(id);

@@ -128,7 +128,7 @@ new CustomDrinkBuilder()
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
-| 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
+| 9 | Decorator   | Extra shot / oat milk layers  | ✅     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
@@ -191,6 +191,22 @@ Power Pack
 - **Useful when:** tree of parts (file system, UI widgets, meal combos).
 - **Hurts when:** flat list only — no need for a tree API.
 - **Interview line:** “Composite lets you treat a single item and a group of items the same way.”
+
+### Step 9 notes — Decorator
+
+**Simple idea:** wrap a drink in layers. Each layer adds description + cost; the core stays a `PricedDrink`.
+
+```
+Syrup( OatMilk( ExtraShot( SimpleCoffee ) ) )
+→ "Coffee + shot + oat milk + syrup" = 14.50
+```
+
+`POST /api/orders/decorated` with `addons: ["shot","oat","syrup"]`.
+
+- **Useful when:** optional extras stack in any order without subclass explosion.
+- **Hurts when:** order of wrappers matters in confusing ways, or you need many queries into “what’s inside”.
+- **vs Builder:** Builder constructs once; Decorator adds behavior around an existing object.
+- **Interview line:** “Decorator stacks extras around an object without changing its class.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

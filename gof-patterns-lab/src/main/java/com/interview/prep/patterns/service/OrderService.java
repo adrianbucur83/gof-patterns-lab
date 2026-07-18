@@ -15,8 +15,9 @@ import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
 import com.interview.prep.patterns.builder.CustomDrink;
 import com.interview.prep.patterns.builder.CustomDrinkBuilder;
 import com.interview.prep.patterns.composite.ComboCatalog;
-import com.interview.prep.patterns.composite.MenuCombo;
 import com.interview.prep.patterns.composite.MenuComponent;
+import com.interview.prep.patterns.decorator.DrinkDecoratorFactory;
+import com.interview.prep.patterns.decorator.PricedDrink;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -28,6 +29,7 @@ import com.interview.prep.patterns.repository.InMemoryStore;
 import com.interview.prep.patterns.web.ComboOrderRequest;
 import com.interview.prep.patterns.web.CreateOrderRequest;
 import com.interview.prep.patterns.web.CustomDrinkOrderRequest;
+import com.interview.prep.patterns.web.DecoratedDrinkOrderRequest;
 import com.interview.prep.patterns.web.OrderItemRequest;
 
 @Service
@@ -37,13 +39,15 @@ public class OrderService {
 	private final DrinkFactory drinkFactory;
 	private final ServingKitFactoryProvider servingKits;
 	private final ComboCatalog comboCatalog;
+	private final DrinkDecoratorFactory drinkDecorators;
 
 	public OrderService(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits,
-			ComboCatalog comboCatalog) {
+			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators) {
 		this.store = store;
 		this.drinkFactory = drinkFactory;
 		this.servingKits = servingKits;
 		this.comboCatalog = comboCatalog;
+		this.drinkDecorators = drinkDecorators;
 	}
 
 	public List<Customer> listCustomers() {
@@ -184,5 +188,27 @@ public class OrderService {
 			case "power", "power pack" -> comboCatalog.powerPack();
 			default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown combo: " + name);
 		};
+	}
+
+	/** Wrap a plain coffee with addon decorators (shot / oat / syrup). */
+	public Order placeDecoratedDrink(DecoratedDrinkOrderRequest request) {
+		Customer customer = getCustomer(request.customerId());
+		PricedDrink drink = drinkDecorators.wrap(request.addons());
+
+		Order order = new Order();
+		order.setCustomerId(customer.id());
+		order.setCustomerName(customer.name());
+		order.setStatus(OrderStatus.NEW);
+		order.setCreatedAt(LocalDateTime.now());
+		order.addItem(new OrderLineItem(null, drink.description(), 1, drink.cost()));
+		order.setTotal(drink.cost());
+
+		ServingKitFactory kit = servingKits.get(request.serviceStyle());
+		Cup cup = kit.createCup();
+		LoyaltyPerk perk = kit.createLoyaltyPerk();
+		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
+		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
+
+		return store.saveOrder(order);
 	}
 }
