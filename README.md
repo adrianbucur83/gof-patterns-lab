@@ -37,7 +37,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ✅ `pattern/03-singleton` |
 | 4 | Prototype        | Clone a “usual” order                     | ✅ `pattern/04-prototype` |
-| 5 | Builder          | Custom drink step-by-step                 | ✅     |
+| 5 | Builder          | Custom drink step-by-step                 | ✅ `pattern/05-builder` |
 
 ### Step 1 notes — Factory Method (simple factory form)
 
@@ -106,9 +106,20 @@ persisted Order (NEW, id=101)
 
 ### Step 5 notes — Builder
 
-- **Idea:** `CustomDrinkBuilder` sets size/milk/shots/syrup fluently, then `build()` prices a `CustomDrink`. `POST /api/orders/custom` uses it.
-- **Useful when:** many optional construction steps (telescoping constructors hurt); you want a readable recipe.
-- **Hurts when:** only 1–2 fields — a constructor or record is enough. Don’t build a Builder for every DTO.
+**Problem:** a custom drink has many optional knobs (size, milk, shots, syrup). A telescoping constructor (`new Custom(size, milk, shots, syrup, …)`) is unreadable.
+
+**Solution:** `CustomDrinkBuilder` sets fields fluently, then `build()` computes price and returns an immutable `CustomDrink`.
+
+```
+new CustomDrinkBuilder()
+  .size("large").milk("oat").shots(3).syrup(true)
+  .build()  →  CustomDrink(price=18.00)
+```
+
+`POST /api/orders/custom` wires those steps from the JSON body.
+
+- **Useful when:** many optional construction steps; you want a readable recipe.
+- **Hurts when:** only 1–2 fields — a constructor/record is enough.
 - **Interview line:** “Builder assembles a complex object step by step; skip it when a constructor is clearer.”
 
 ### Structural (7)
