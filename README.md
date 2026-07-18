@@ -34,7 +34,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 | # | Pattern          | Coffee-shop hook                          | Status |
 |---|------------------|-------------------------------------------|--------|
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
-| 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅     |
+| 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
 | 4 | Prototype        | Clone a “usual” order                     | ⬜     |
 | 5 | Builder          | Custom drink step-by-step                 | ⬜     |
@@ -50,10 +50,29 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 
 ### Step 2 notes — Abstract Factory
 
-- **Idea:** `ServingKitFactory` builds a matching family (`Cup` + `LoyaltyPerk`) for `TAKEAWAY` vs `DINE_IN`.
-- **Useful when:** products must stay consistent as a set (don’t put a ceramic mug with a takeaway stamp card).
-- **Hurts when:** only one product type, or families don’t really exist — then a single factory/switch is enough.
-- **vs Factory Method:** Factory Method = one product hierarchy. Abstract Factory = families of related products.
+**Problem:** takeaway and dine-in need different but *matching* extras. A paper cup belongs with a stamp card; a ceramic mug belongs with table QR. Separate `if`s in `OrderService` make it easy to mix them.
+
+**Solution:** one factory per style that creates the whole family.
+
+```
+ServingKitFactory          ← abstract factory (contract)
+├── createCup()
+└── createLoyaltyPerk()
+
+TakeawayKitFactory         → paper + lid, stamp-card +1
+DineInKitFactory           → ceramic no lid, table-qr +2
+```
+
+`OrderService` never `new`s products. It asks for a factory by `serviceStyle`, then uses what that factory returns — family stays consistent by construction.
+
+| | Factory Method (`DrinkFactory`) | Abstract Factory (`ServingKitFactory`) |
+|--|--|--|
+| Creates | **one** product type (`Drink`) | **a family** (`Cup` + `LoyaltyPerk`) |
+| Answers | “Which drink?” | “Which matching *set*?” |
+
+- **Useful when:** products must stay consistent as a set (UI kits, cloud provider SDKs, service-mode extras).
+- **Hurts when:** only one product type, or families don’t really exist — a single factory/switch is enough.
+- **Interview line:** “Abstract Factory gives a consistent family for a variant so the client can’t mix families; skip it if you only need one product.”
 
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |
