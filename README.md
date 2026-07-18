@@ -126,7 +126,7 @@ new CustomDrinkBuilder()
 | # | Pattern   | Coffee-shop hook              | Status |
 |---|-----------|-------------------------------|--------|
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
-| 7 | Bridge      | Drink abstraction vs brewer   | ✅     |
+| 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
 | 8 | Composite   | Combo = drink + pastry tree   | ⬜     |
 | 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
@@ -149,11 +149,25 @@ LegacyPosTicket  →  LegacyPosOrderAdapter  →  CreateOrderRequest  →  place
 
 ### Step 7 notes — Bridge
 
-- **Idea:** `Beverage` (hot/iced) is the abstraction; `Brewer` (espresso machine / pour-over) is the implementor. Mix freely via `POST /api/brew`.
-- **Useful when:** two dimensions vary independently (N×M classes without Bridge).
-- **Hurts when:** only one implementor forever — extra indirection for nothing.
-- **vs Adapter:** Adapter makes incompatible interfaces work together; Bridge splits one hierarchy so abstraction and implementation evolve separately.
-- **Interview line:** “Bridge decouples what you serve from how you brew so each can change without multiplying subclasses.”
+You have **two knobs** that shouldn’t be glued together:
+
+1. **How it’s served** — hot or iced  
+2. **How it’s made** — espresso machine or pour-over  
+
+Without Bridge, every combo needs its own class (`HotEspresso`, `IcedPourOver`, …). Add another machine → class explosion.
+
+**Bridge** = one object holds the other. `HotBeverage` / `IcedBeverage` hold a `Brewer`. Mix freely:
+
+```
+Iced + EspressoMachine  →  iced latte from espresso machine
+Hot  + PourOver         →  hot mocha from pour-over
+```
+
+`POST /api/brew` with `serving` + `machine`.
+
+- **Skip when:** only one machine forever — extra indirection for nothing.
+- **vs Adapter:** Adapter fixes incompatible interfaces; Bridge splits one design so two axes evolve separately.
+- **Interview line:** “Bridge decouples what you serve from how you brew so you don’t multiply subclasses.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |
