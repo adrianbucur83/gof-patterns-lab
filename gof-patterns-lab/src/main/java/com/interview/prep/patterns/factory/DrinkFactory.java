@@ -1,7 +1,5 @@
 package com.interview.prep.patterns.factory;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -9,24 +7,21 @@ import org.springframework.web.server.ResponseStatusException;
 import com.interview.prep.patterns.domain.Coffee;
 
 /**
- * Resolves the matching {@link DrinkCreator} and asks it to create the product.
- * OrderService depends on this — not on concrete drink classes.
+ * Simple factory: one place that picks the concrete {@link Drink}.
+ * Pricing rules live on the products — not here, and not in OrderService.
  */
 @Component
 public class DrinkFactory {
 
-	private final List<DrinkCreator> creators;
-
-	public DrinkFactory(List<DrinkCreator> creators) {
-		this.creators = creators;
-	}
-
 	public Drink create(Coffee coffee) {
-		return creators.stream()
-				.filter(creator -> creator.supports(coffee.name()))
-				.findFirst()
-				.map(creator -> creator.create(coffee))
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.BAD_REQUEST, "No drink creator for: " + coffee.name()));
+		return switch (coffee.name().toLowerCase()) {
+			case "espresso" -> new Espresso(coffee);
+			case "latte" -> new Latte(coffee);
+			case "cappuccino" -> new Cappuccino(coffee);
+			case "americano" -> new Americano(coffee);
+			case "mocha" -> new Mocha(coffee);
+			default -> throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Unknown drink: " + coffee.name());
+		};
 	}
 }

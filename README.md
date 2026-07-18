@@ -35,13 +35,14 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 |---|------------------|-------------------------------------------|--------|
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅     |
 
-### Step 1 notes — Factory Method
+### Step 1 notes — Factory Method (simple factory form)
 
 - **Before:** `OrderService.calculatePrice()` branched on drink name.
-- **After:** `DrinkCreator` implementations each create a concrete `Drink`; `DrinkFactory` picks the creator; pricing lives on the product.
-- **Useful when:** new drink types arrive often; you want OCP on the order path; each product has different construction/pricing rules.
-- **Hurts when:** few types, stable rules — class explosion (1 product + 1 creator each) is ceremony; Spring registry still needs a new `@Component` per drink.
-- **Interview line:** “Factory Method lets subclasses decide which product to instantiate so clients depend on an abstraction; skip it if a simple map or constructor is enough.”
+- **After:** `DrinkFactory` creates a concrete `Drink`; each product owns its pricing. Order path stays dumb.
+- **Useful when:** construction/pricing rules differ per type and you want them off the service.
+- **Hurts when:** few stable types — a switch in the service may be enough; you still touch the factory when adding a drink.
+- **Honest label:** this is the common “simple factory” shape. Full GoF Factory Method (one Creator subclass per product) is overkill here — the creators would just wrap `new`.
+- **Interview line:** “I extract product types so each owns its rules; I only add Creator subclasses when instantiation itself varies in a meaningful way.”
 | 2 | Abstract Factory | Win/Mac UI kits → “menu themes”           | ⬜     |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
 | 4 | Prototype        | Clone a “usual” order                     | ⬜     |

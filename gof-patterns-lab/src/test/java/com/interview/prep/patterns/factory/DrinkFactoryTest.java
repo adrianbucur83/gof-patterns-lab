@@ -3,7 +3,6 @@ package com.interview.prep.patterns.factory;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,12 +15,7 @@ class DrinkFactoryTest {
 
 	@BeforeEach
 	void setUp() {
-		factory = new DrinkFactory(List.of(
-				new EspressoCreator(),
-				new LatteCreator(),
-				new CappuccinoCreator(),
-				new AmericanoCreator(),
-				new MochaCreator()));
+		factory = new DrinkFactory();
 	}
 
 	@Test
