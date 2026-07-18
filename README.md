@@ -127,7 +127,7 @@ new CustomDrinkBuilder()
 |---|-----------|-------------------------------|--------|
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
-| 8 | Composite   | Combo = drink + pastry tree   | ⬜     |
+| 8 | Composite   | Combo = drink + pastry tree   | ✅     |
 | 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
@@ -168,6 +168,22 @@ Hot  + PourOver         →  hot mocha from pour-over
 - **Skip when:** only one machine forever — extra indirection for nothing.
 - **vs Adapter:** Adapter fixes incompatible interfaces; Bridge splits one design so two axes evolve separately.
 - **Interview line:** “Bridge decouples what you serve from how you brew so you don’t multiply subclasses.”
+
+### Step 8 notes — Composite
+
+**Simple idea:** a combo is just “stuff you can price” — same as a single item.
+
+- `MenuItem` = one thing (leaf)
+- `MenuCombo` = bag of `MenuComponent`s (can nest combos)
+- Both expose `name()` + `price()` — client doesn’t care which
+
+Breakfast Deal = Latte + Croissant → 22.00. Power Pack = Breakfast Deal + Extra Espresso → 30.50.
+
+`GET /api/combos`, `POST /api/orders/combo`.
+
+- **Useful when:** tree of parts (file system, UI widgets, meal combos).
+- **Hurts when:** flat list only — no need for a tree API.
+- **Interview line:** “Composite lets you treat a single item and a group of items the same way.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

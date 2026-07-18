@@ -16,6 +16,7 @@ import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.service.OrderService;
+import com.interview.prep.patterns.service.OrderService.ComboSummary;
 
 @RestController
 @RequestMapping("/api")
@@ -57,6 +58,11 @@ public class CoffeeShopController {
 		return orderService.getCoffee(id);
 	}
 
+	@GetMapping("/combos")
+	public List<ComboSummary> combos() {
+		return orderService.listCombos();
+	}
+
 	@GetMapping("/orders")
 	public List<Order> orders() {
 		return orderService.listOrders();
@@ -80,6 +86,11 @@ public class CoffeeShopController {
 	@PostMapping("/orders/custom")
 	public Order placeCustomDrink(@RequestBody CustomDrinkOrderRequest request) {
 		return orderService.placeCustomDrink(request);
+	}
+
+	@PostMapping("/orders/combo")
+	public Order placeCombo(@RequestBody ComboOrderRequest request) {
+		return orderService.placeCombo(request);
 	}
 
 	@PostMapping("/orders/{id}/reorder")

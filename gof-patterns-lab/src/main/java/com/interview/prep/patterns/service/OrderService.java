@@ -14,6 +14,9 @@ import com.interview.prep.patterns.abstractfactory.ServingKitFactory;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
 import com.interview.prep.patterns.builder.CustomDrink;
 import com.interview.prep.patterns.builder.CustomDrinkBuilder;
+import com.interview.prep.patterns.composite.ComboCatalog;
+import com.interview.prep.patterns.composite.MenuCombo;
+import com.interview.prep.patterns.composite.MenuComponent;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -22,6 +25,7 @@ import com.interview.prep.patterns.domain.OrderStatus;
 import com.interview.prep.patterns.factory.Drink;
 import com.interview.prep.patterns.factory.DrinkFactory;
 import com.interview.prep.patterns.repository.InMemoryStore;
+import com.interview.prep.patterns.web.ComboOrderRequest;
 import com.interview.prep.patterns.web.CreateOrderRequest;
 import com.interview.prep.patterns.web.CustomDrinkOrderRequest;
 import com.interview.prep.patterns.web.OrderItemRequest;
@@ -32,11 +36,14 @@ public class OrderService {
 	private final InMemoryStore store;
 	private final DrinkFactory drinkFactory;
 	private final ServingKitFactoryProvider servingKits;
+	private final ComboCatalog comboCatalog;
 
-	public OrderService(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits) {
+	public OrderService(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits,
+			ComboCatalog comboCatalog) {
 		this.store = store;
 		this.drinkFactory = drinkFactory;
 		this.servingKits = servingKits;
+		this.comboCatalog = comboCatalog;
 	}
 
 	public List<Customer> listCustomers() {
@@ -135,5 +142,47 @@ public class OrderService {
 	public Order reorder(Long orderId) {
 		Order prototype = getOrder(orderId);
 		return store.saveOrder(prototype.copyAsNew());
+	}
+
+	public List<ComboSummary> listCombos() {
+		return List.of(comboCatalog.breakfastDeal(), comboCatalog.powerPack()).stream()
+				.map(c -> new ComboSummary(c.name(), c.price()))
+				.toList();
+	}
+
+	public record ComboSummary(String name, BigDecimal price) {
+	}
+
+	/** Place a combo — treated as one MenuComponent (leaf or nested tree). */
+	public Order placeCombo(ComboOrderRequest request) {
+		Customer customer = getCustomer(request.customerId());
+		MenuComponent combo = resolveCombo(request.combo());
+
+		Order order = new Order();
+		order.setCustomerId(customer.id());
+		order.setCustomerName(customer.name());
+		order.setStatus(OrderStatus.NEW);
+		order.setCreatedAt(LocalDateTime.now());
+		order.addItem(new OrderLineItem(null, combo.name(), 1, combo.price()));
+		order.setTotal(combo.price());
+
+		ServingKitFactory kit = servingKits.get(request.serviceStyle());
+		Cup cup = kit.createCup();
+		LoyaltyPerk perk = kit.createLoyaltyPerk();
+		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
+		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
+
+		return store.saveOrder(order);
+	}
+
+	private MenuComponent resolveCombo(String name) {
+		if (name == null) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "combo is required");
+		}
+		return switch (name.trim().toLowerCase()) {
+			case "breakfast", "breakfast deal" -> comboCatalog.breakfastDeal();
+			case "power", "power pack" -> comboCatalog.powerPack();
+			default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown combo: " + name);
+		};
 	}
 }
