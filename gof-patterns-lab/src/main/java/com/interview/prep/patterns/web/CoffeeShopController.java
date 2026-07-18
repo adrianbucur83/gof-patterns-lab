@@ -64,6 +64,11 @@ public class CoffeeShopController {
 		return orderService.placeOrder(request);
 	}
 
+	@PostMapping("/orders/custom")
+	public Order placeCustomDrink(@RequestBody CustomDrinkOrderRequest request) {
+		return orderService.placeCustomDrink(request);
+	}
+
 	@PostMapping("/orders/{id}/reorder")
 	public Order reorder(@PathVariable Long id) {
 		return orderService.reorder(id);

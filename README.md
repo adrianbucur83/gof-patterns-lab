@@ -37,7 +37,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ✅ `pattern/03-singleton` |
 | 4 | Prototype        | Clone a “usual” order                     | ✅ `pattern/04-prototype` |
-| 5 | Builder          | Custom drink step-by-step                 | ⬜     |
+| 5 | Builder          | Custom drink step-by-step                 | ✅     |
 
 ### Step 1 notes — Factory Method (simple factory form)
 
@@ -103,6 +103,13 @@ persisted Order (NEW, id=101)
 - **Hurts when:** deep object graphs with shared mutable refs (shallow copy bugs); a simple mapper is often clearer.
 - **vs Factory:** Factory builds from parameters; Prototype copies an already-built example.
 - **Interview line:** “Prototype clones a configured object instead of rebuilding it; use it for templates, not as a substitute for a constructor.”
+
+### Step 5 notes — Builder
+
+- **Idea:** `CustomDrinkBuilder` sets size/milk/shots/syrup fluently, then `build()` prices a `CustomDrink`. `POST /api/orders/custom` uses it.
+- **Useful when:** many optional construction steps (telescoping constructors hurt); you want a readable recipe.
+- **Hurts when:** only 1–2 fields — a constructor or record is enough. Don’t build a Builder for every DTO.
+- **Interview line:** “Builder assembles a complex object step by step; skip it when a constructor is clearer.”
 
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |

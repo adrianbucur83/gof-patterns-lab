@@ -12,6 +12,8 @@ import com.interview.prep.patterns.abstractfactory.Cup;
 import com.interview.prep.patterns.abstractfactory.LoyaltyPerk;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactory;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
+import com.interview.prep.patterns.builder.CustomDrink;
+import com.interview.prep.patterns.builder.CustomDrinkBuilder;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -21,6 +23,7 @@ import com.interview.prep.patterns.factory.Drink;
 import com.interview.prep.patterns.factory.DrinkFactory;
 import com.interview.prep.patterns.repository.InMemoryStore;
 import com.interview.prep.patterns.web.CreateOrderRequest;
+import com.interview.prep.patterns.web.CustomDrinkOrderRequest;
 import com.interview.prep.patterns.web.OrderItemRequest;
 
 @Service
@@ -89,6 +92,42 @@ public class OrderService {
 		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
 
 		order.setTotal(total);
+		return store.saveOrder(order);
+	}
+
+	/** Build a custom drink step-by-step, then place it as a one-line order. */
+	public Order placeCustomDrink(CustomDrinkOrderRequest request) {
+		Customer customer = getCustomer(request.customerId());
+
+		CustomDrinkBuilder builder = new CustomDrinkBuilder();
+		if (request.size() != null) {
+			builder.size(request.size());
+		}
+		if (request.milk() != null) {
+			builder.milk(request.milk());
+		}
+		if (request.shots() != null) {
+			builder.shots(request.shots());
+		}
+		if (request.syrup() != null) {
+			builder.syrup(request.syrup());
+		}
+		CustomDrink drink = builder.build();
+
+		Order order = new Order();
+		order.setCustomerId(customer.id());
+		order.setCustomerName(customer.name());
+		order.setStatus(OrderStatus.NEW);
+		order.setCreatedAt(LocalDateTime.now());
+		order.addItem(new OrderLineItem(null, drink.name(), 1, drink.price()));
+		order.setTotal(drink.price());
+
+		ServingKitFactory kit = servingKits.get(request.serviceStyle());
+		Cup cup = kit.createCup();
+		LoyaltyPerk perk = kit.createLoyaltyPerk();
+		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
+		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
+
 		return store.saveOrder(order);
 	}
 
