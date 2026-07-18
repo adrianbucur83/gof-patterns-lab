@@ -36,7 +36,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ✅ `pattern/03-singleton` |
-| 4 | Prototype        | Clone a “usual” order                     | ✅     |
+| 4 | Prototype        | Clone a “usual” order                     | ✅ `pattern/04-prototype` |
 | 5 | Builder          | Custom drink step-by-step                 | ⬜     |
 
 ### Step 1 notes — Factory Method (simple factory form)
@@ -83,9 +83,25 @@ DineInKitFactory           → ceramic no lid, table-qr +2
 
 ### Step 4 notes — Prototype
 
-- **Idea:** `Order.copyAsNew()` clones customer, items, total, kit extras into a fresh `NEW` order (no id). `POST /api/orders/{id}/reorder` saves the clone.
-- **Useful when:** creating from scratch is costly/verbose and you mostly need a variation of an existing object (templates, “order again”, game entities).
-- **Hurts when:** deep graphs with shared mutable state — shallow copies bite; often a plain mapper/DTO copy is clearer.
+**Problem:** “Order again” shouldn’t rebuild the order from scratch (look up coffees, re-price, re-pick kit). You already have a configured object.
+
+**Solution:** the order *is* the prototype. `copyAsNew()` clones customer, items, total, cup/perk into a fresh `NEW` order with `id == null`; the store assigns a new singleton id.
+
+```
+existing Order (READY, id=1)
+        │
+        ▼ copyAsNew()
+new Order (NEW, id=null, same items)
+        │
+        ▼ saveOrder()
+persisted Order (NEW, id=101)
+```
+
+`POST /api/orders/{id}/reorder` → `getOrder` → `copyAsNew` → `saveOrder`.
+
+- **Useful when:** templates / “order again” / costly setup where you want a variation of an existing object.
+- **Hurts when:** deep object graphs with shared mutable refs (shallow copy bugs); a simple mapper is often clearer.
+- **vs Factory:** Factory builds from parameters; Prototype copies an already-built example.
 - **Interview line:** “Prototype clones a configured object instead of rebuilding it; use it for templates, not as a substitute for a constructor.”
 
 ### Structural (7)
