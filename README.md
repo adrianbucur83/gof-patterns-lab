@@ -33,7 +33,15 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 ### Creational (5)
 | # | Pattern          | Coffee-shop hook                          | Status |
 |---|------------------|-------------------------------------------|--------|
-| 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ⬜     |
+| 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅     |
+
+### Step 1 notes — Factory Method
+
+- **Before:** `OrderService.calculatePrice()` branched on drink name.
+- **After:** `DrinkCreator` implementations each create a concrete `Drink`; `DrinkFactory` picks the creator; pricing lives on the product.
+- **Useful when:** new drink types arrive often; you want OCP on the order path; each product has different construction/pricing rules.
+- **Hurts when:** few types, stable rules — class explosion (1 product + 1 creator each) is ceremony; Spring registry still needs a new `@Component` per drink.
+- **Interview line:** “Factory Method lets subclasses decide which product to instantiate so clients depend on an abstraction; skip it if a simple map or constructor is enough.”
 | 2 | Abstract Factory | Win/Mac UI kits → “menu themes”           | ⬜     |
 | 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
 | 4 | Prototype        | Clone a “usual” order                     | ⬜     |

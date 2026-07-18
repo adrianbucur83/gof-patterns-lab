@@ -13,6 +13,8 @@ import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.domain.OrderLineItem;
 import com.interview.prep.patterns.domain.OrderStatus;
+import com.interview.prep.patterns.factory.Drink;
+import com.interview.prep.patterns.factory.DrinkFactory;
 import com.interview.prep.patterns.repository.InMemoryStore;
 import com.interview.prep.patterns.web.CreateOrderRequest;
 import com.interview.prep.patterns.web.OrderItemRequest;
@@ -21,9 +23,11 @@ import com.interview.prep.patterns.web.OrderItemRequest;
 public class OrderService {
 
 	private final InMemoryStore store;
+	private final DrinkFactory drinkFactory;
 
-	public OrderService(InMemoryStore store) {
+	public OrderService(InMemoryStore store, DrinkFactory drinkFactory) {
 		this.store = store;
+		this.drinkFactory = drinkFactory;
 	}
 
 	public List<Customer> listCustomers() {
@@ -65,44 +69,14 @@ public class OrderService {
 		BigDecimal total = BigDecimal.ZERO;
 		for (OrderItemRequest itemRequest : request.items()) {
 			Coffee coffee = getCoffee(itemRequest.coffeeId());
-			BigDecimal unitPrice = calculatePrice(coffee);
-			OrderLineItem lineItem = new OrderLineItem(coffee.id(), coffee.name(), itemRequest.quantity(), unitPrice);
+			Drink drink = drinkFactory.create(coffee);
+			OrderLineItem lineItem = new OrderLineItem(
+					coffee.id(), drink.name(), itemRequest.quantity(), drink.price());
 			order.addItem(lineItem);
 			total = total.add(lineItem.lineTotal());
 		}
 
 		order.setTotal(total);
 		return store.saveOrder(order);
-	}
-
-	// Intentional smell: branching on drink name — Factory Method refactor target.
-	BigDecimal calculatePrice(Coffee coffee) {
-		BigDecimal price = coffee.basePrice();
-
-		if ("Espresso".equalsIgnoreCase(coffee.name())) {
-			price = price.add(new BigDecimal("0.50"));
-		}
-		else if ("Latte".equalsIgnoreCase(coffee.name())) {
-			price = price.add(new BigDecimal("1.00"));
-			if ("oat".equalsIgnoreCase(coffee.milk())) {
-				price = price.add(new BigDecimal("2.00"));
-			}
-		}
-		else if ("Cappuccino".equalsIgnoreCase(coffee.name())) {
-			price = price.add(new BigDecimal("0.75"));
-		}
-		else if ("Americano".equalsIgnoreCase(coffee.name())) {
-			if ("large".equalsIgnoreCase(coffee.size())) {
-				price = price.add(new BigDecimal("1.50"));
-			}
-		}
-		else if ("Mocha".equalsIgnoreCase(coffee.name())) {
-			price = price.add(new BigDecimal("1.25"));
-			if ("oat".equalsIgnoreCase(coffee.milk())) {
-				price = price.add(new BigDecimal("2.00"));
-			}
-		}
-
-		return price;
 	}
 }
