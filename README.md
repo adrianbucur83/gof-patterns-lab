@@ -126,7 +126,7 @@ new CustomDrinkBuilder()
 | # | Pattern   | Coffee-shop hook              | Status |
 |---|-----------|-------------------------------|--------|
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
-| 7 | Bridge      | Drink abstraction vs brewer   | ⬜     |
+| 7 | Bridge      | Drink abstraction vs brewer   | ✅     |
 | 8 | Composite   | Combo = drink + pastry tree   | ⬜     |
 | 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
@@ -146,6 +146,14 @@ LegacyPosTicket  →  LegacyPosOrderAdapter  →  CreateOrderRequest  →  place
 - **Useful when:** incompatible third-party/legacy interface you don’t own.
 - **Hurts when:** you own both sides — fix the DTO instead of keeping an adapter forever.
 - **Interview line:** “Adapter translates an incompatible interface into one your code already uses; don’t keep it if you can fix the source.”
+
+### Step 7 notes — Bridge
+
+- **Idea:** `Beverage` (hot/iced) is the abstraction; `Brewer` (espresso machine / pour-over) is the implementor. Mix freely via `POST /api/brew`.
+- **Useful when:** two dimensions vary independently (N×M classes without Bridge).
+- **Hurts when:** only one implementor forever — extra indirection for nothing.
+- **vs Adapter:** Adapter makes incompatible interfaces work together; Bridge splits one hierarchy so abstraction and implementation evolve separately.
+- **Interview line:** “Bridge decouples what you serve from how you brew so each can change without multiplying subclasses.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

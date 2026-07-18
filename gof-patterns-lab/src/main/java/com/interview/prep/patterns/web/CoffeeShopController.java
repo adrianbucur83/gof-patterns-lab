@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.interview.prep.patterns.adapter.LegacyPosOrderAdapter;
 import com.interview.prep.patterns.adapter.LegacyPosTicket;
+import com.interview.prep.patterns.bridge.BrewService;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -22,10 +23,13 @@ public class CoffeeShopController {
 
 	private final OrderService orderService;
 	private final LegacyPosOrderAdapter legacyPosOrderAdapter;
+	private final BrewService brewService;
 
-	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter) {
+	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter,
+			BrewService brewService) {
 		this.orderService = orderService;
 		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
+		this.brewService = brewService;
 	}
 
 	@GetMapping("/health")
@@ -81,5 +85,10 @@ public class CoffeeShopController {
 	@PostMapping("/orders/{id}/reorder")
 	public Order reorder(@PathVariable Long id) {
 		return orderService.reorder(id);
+	}
+
+	@PostMapping("/brew")
+	public String brew(@RequestBody BrewRequest request) {
+		return brewService.prepare(request.drinkName(), request.serving(), request.machine());
 	}
 }
