@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Repository;
 
@@ -16,6 +15,7 @@ import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.domain.OrderLineItem;
 import com.interview.prep.patterns.domain.OrderStatus;
+import com.interview.prep.patterns.singleton.OrderNumberGenerator;
 
 import jakarta.annotation.PostConstruct;
 
@@ -25,7 +25,6 @@ public class InMemoryStore {
 	private final Map<Long, Customer> customers = new ConcurrentHashMap<>();
 	private final Map<Long, Coffee> coffees = new ConcurrentHashMap<>();
 	private final Map<Long, Order> orders = new ConcurrentHashMap<>();
-	private final AtomicLong orderIdSequence = new AtomicLong(100);
 
 	@PostConstruct
 	void seed() {
@@ -78,7 +77,7 @@ public class InMemoryStore {
 
 	public Order saveOrder(Order order) {
 		if (order.getId() == null) {
-			order.setId(orderIdSequence.incrementAndGet());
+			order.setId(OrderNumberGenerator.getInstance().next());
 		}
 		orders.put(order.getId(), order);
 		return order;

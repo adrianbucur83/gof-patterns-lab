@@ -35,7 +35,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 |---|------------------|-------------------------------------------|--------|
 | 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
 | 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅ `pattern/02-abstract-factory` |
-| 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
+| 3 | Singleton        | One `OrderNumberGenerator`                | ✅     |
 | 4 | Prototype        | Clone a “usual” order                     | ⬜     |
 | 5 | Builder          | Custom drink step-by-step                 | ⬜     |
 
@@ -73,6 +73,13 @@ DineInKitFactory           → ceramic no lid, table-qr +2
 - **Useful when:** products must stay consistent as a set (UI kits, cloud provider SDKs, service-mode extras).
 - **Hurts when:** only one product type, or families don’t really exist — a single factory/switch is enough.
 - **Interview line:** “Abstract Factory gives a consistent family for a variant so the client can’t mix families; skip it if you only need one product.”
+
+### Step 3 notes — Singleton
+
+- **Idea:** `OrderNumberGenerator.getInstance()` is the only sequence in the JVM; `InMemoryStore` uses it for new order ids.
+- **Useful when:** one shared resource must exist (config cache, id sequence, connection broker) and you don’t have a DI container.
+- **Hurts when:** hidden global state, painful tests, parallel suites sharing mutable sequence. Prefer Spring `@Component` (singleton scope) in real apps.
+- **Interview line:** “Singleton guarantees one instance; in Spring the container already does that — hand-roll it only when you need a classic JVM-wide instance outside DI.”
 
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |
