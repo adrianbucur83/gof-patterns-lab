@@ -128,7 +128,7 @@ new CustomDrinkBuilder()
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
-| 9 | Decorator   | Extra shot / oat milk layers  | ✅     |
+| 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
