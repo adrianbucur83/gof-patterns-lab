@@ -38,7 +38,7 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 ### Step 1 notes — Factory Method (simple factory form)
 
 - **Before:** `OrderService.calculatePrice()` branched on drink name.
-- **After:** `DrinkFactory` creates a concrete `Drink`; each product owns its pricing. Order path stays dumb.
+- **After:** `DrinkFactory` creates a concrete `Drink` subclass; each product owns its pricing. Order path stays dumb.
 - **Useful when:** construction/pricing rules differ per type and you want them off the service.
 - **Hurts when:** few stable types — a switch in the service may be enough; you still touch the factory when adding a drink.
 - **Honest label:** this is the common “simple factory” shape. Full GoF Factory Method (one Creator subclass per product) is overkill here — the creators would just wrap `new`.

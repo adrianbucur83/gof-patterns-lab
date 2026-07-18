@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import com.interview.prep.patterns.domain.Coffee;
 
-final class Latte extends CatalogDrink {
+final class Latte extends Drink {
 
 	Latte(Coffee coffee) {
 		super(coffee);
