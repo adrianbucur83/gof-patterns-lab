@@ -127,7 +127,7 @@ new CustomDrinkBuilder()
 |---|-----------|-------------------------------|--------|
 | 6 | Adapter     | Legacy POS → our `Order` API  | ✅ `pattern/06-adapter` |
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
-| 8 | Composite   | Combo = drink + pastry tree   | ✅     |
+| 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
 | 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
@@ -177,7 +177,14 @@ Hot  + PourOver         →  hot mocha from pour-over
 - `MenuCombo` = bag of `MenuComponent`s (can nest combos)
 - Both expose `name()` + `price()` — client doesn’t care which
 
-Breakfast Deal = Latte + Croissant → 22.00. Power Pack = Breakfast Deal + Extra Espresso → 30.50.
+```
+Power Pack
+├── Breakfast Deal
+│   ├── Latte 14.00
+│   └── Croissant 8.00
+└── Extra Espresso 8.50
+→ 30.50
+```
 
 `GET /api/combos`, `POST /api/orders/combo`.
 
