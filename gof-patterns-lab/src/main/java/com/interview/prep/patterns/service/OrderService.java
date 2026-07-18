@@ -8,6 +8,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.interview.prep.patterns.abstractfactory.Cup;
+import com.interview.prep.patterns.abstractfactory.LoyaltyPerk;
+import com.interview.prep.patterns.abstractfactory.ServingKitFactory;
+import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -24,10 +28,12 @@ public class OrderService {
 
 	private final InMemoryStore store;
 	private final DrinkFactory drinkFactory;
+	private final ServingKitFactoryProvider servingKits;
 
-	public OrderService(InMemoryStore store, DrinkFactory drinkFactory) {
+	public OrderService(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits) {
 		this.store = store;
 		this.drinkFactory = drinkFactory;
+		this.servingKits = servingKits;
 	}
 
 	public List<Customer> listCustomers() {
@@ -75,6 +81,12 @@ public class OrderService {
 			order.addItem(lineItem);
 			total = total.add(lineItem.lineTotal());
 		}
+
+		ServingKitFactory kit = servingKits.get(request.serviceStyle());
+		Cup cup = kit.createCup();
+		LoyaltyPerk perk = kit.createLoyaltyPerk();
+		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
+		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
 
 		order.setTotal(total);
 		return store.saveOrder(order);

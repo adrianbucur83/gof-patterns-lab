@@ -33,7 +33,11 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 ### Creational (5)
 | # | Pattern          | Coffee-shop hook                          | Status |
 |---|------------------|-------------------------------------------|--------|
-| 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅     |
+| 1 | Factory Method   | Subclasses pick `Espresso` vs `Latte`     | ✅ `pattern/01-factory-method` |
+| 2 | Abstract Factory | Takeaway vs dine-in serving kits          | ✅     |
+| 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
+| 4 | Prototype        | Clone a “usual” order                     | ⬜     |
+| 5 | Builder          | Custom drink step-by-step                 | ⬜     |
 
 ### Step 1 notes — Factory Method (simple factory form)
 
@@ -43,10 +47,13 @@ Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org
 - **Hurts when:** few stable types — a switch in the service may be enough; you still touch the factory when adding a drink.
 - **Honest label:** this is the common “simple factory” shape. Full GoF Factory Method (one Creator subclass per product) is overkill here — the creators would just wrap `new`.
 - **Interview line:** “I extract product types so each owns its rules; I only add Creator subclasses when instantiation itself varies in a meaningful way.”
-| 2 | Abstract Factory | Win/Mac UI kits → “menu themes”           | ⬜     |
-| 3 | Singleton        | One `OrderNumberGenerator`                | ⬜     |
-| 4 | Prototype        | Clone a “usual” order                     | ⬜     |
-| 5 | Builder          | Custom drink step-by-step                 | ⬜     |
+
+### Step 2 notes — Abstract Factory
+
+- **Idea:** `ServingKitFactory` builds a matching family (`Cup` + `LoyaltyPerk`) for `TAKEAWAY` vs `DINE_IN`.
+- **Useful when:** products must stay consistent as a set (don’t put a ceramic mug with a takeaway stamp card).
+- **Hurts when:** only one product type, or families don’t really exist — then a single factory/switch is enough.
+- **vs Factory Method:** Factory Method = one product hierarchy. Abstract Factory = families of related products.
 
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |

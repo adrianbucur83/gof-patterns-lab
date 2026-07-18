@@ -14,6 +14,8 @@ public class Order {
 	private OrderStatus status;
 	private BigDecimal total;
 	private LocalDateTime createdAt;
+	private String cup;
+	private String loyaltyPerk;
 
 	public Order() {
 	}
@@ -82,5 +84,21 @@ public class Order {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
+	}
+
+	public String getCup() {
+		return cup;
+	}
+
+	public void setCup(String cup) {
+		this.cup = cup;
+	}
+
+	public String getLoyaltyPerk() {
+		return loyaltyPerk;
+	}
+
+	public void setLoyaltyPerk(String loyaltyPerk) {
+		this.loyaltyPerk = loyaltyPerk;
 	}
 }
