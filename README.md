@@ -125,13 +125,20 @@ new CustomDrinkBuilder()
 ### Structural (7)
 | # | Pattern   | Coffee-shop hook              | Status |
 |---|-----------|-------------------------------|--------|
-| 6 | Adapter     | Legacy POS → our `Order` API  | ⬜     |
+| 6 | Adapter     | Legacy POS → our `Order` API  | ✅     |
 | 7 | Bridge      | Drink abstraction vs brewer   | ⬜     |
 | 8 | Composite   | Combo = drink + pastry tree   | ⬜     |
 | 9 | Decorator   | Extra shot / oat milk layers  | ⬜     |
 | 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
+
+### Step 6 notes — Adapter
+
+- **Idea:** `LegacyPosTicket` (`cust`, `skuQty`, `mode`) is the foreign shape. `LegacyPosOrderAdapter` converts it to `CreateOrderRequest`. `POST /api/orders/legacy`.
+- **Useful when:** you must talk to an API/format you can’t change (legacy POS, third-party SDK).
+- **Hurts when:** you own both sides — just change the DTO instead of adding an adapter forever.
+- **Interview line:** “Adapter translates an incompatible interface into one your code already uses; don’t keep it if you can fix the source.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

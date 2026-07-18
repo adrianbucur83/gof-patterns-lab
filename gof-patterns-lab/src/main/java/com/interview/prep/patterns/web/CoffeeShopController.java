@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.interview.prep.patterns.adapter.LegacyPosOrderAdapter;
+import com.interview.prep.patterns.adapter.LegacyPosTicket;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -19,9 +21,11 @@ import com.interview.prep.patterns.service.OrderService;
 public class CoffeeShopController {
 
 	private final OrderService orderService;
+	private final LegacyPosOrderAdapter legacyPosOrderAdapter;
 
-	public CoffeeShopController(OrderService orderService) {
+	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter) {
 		this.orderService = orderService;
+		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
 	}
 
 	@GetMapping("/health")
@@ -62,6 +66,11 @@ public class CoffeeShopController {
 	@PostMapping("/orders")
 	public Order placeOrder(@RequestBody CreateOrderRequest request) {
 		return orderService.placeOrder(request);
+	}
+
+	@PostMapping("/orders/legacy")
+	public Order placeLegacyOrder(@RequestBody LegacyPosTicket ticket) {
+		return orderService.placeOrder(legacyPosOrderAdapter.toCreateOrderRequest(ticket));
 	}
 
 	@PostMapping("/orders/custom")
