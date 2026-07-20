@@ -262,7 +262,7 @@ GET /menu/status  →  loaded: true, itemCount: 5
 | # | Pattern              | Coffee-shop hook           | Status |
 |---|----------------------|----------------------------|--------|
 | 13| Chain of Responsibility | Discount rules chain    | ✅ `pattern/13-chain-of-responsibility` |
-| 14| Command              | Undoable “add item”        | ⬜     |
+| 14| Command              | Undoable “add item”        | ✅ `pattern/14-command` |
 | 15| Interpreter          | Mini “size+shots” grammar  | ⬜     |
 | 16| Iterator             | Walk order line items      | ⬜     |
 | 17| Mediator             | Order hub vs barista/cash  | ⬜     |
@@ -293,6 +293,32 @@ order.discountApplied = "Large order 10%, Loyalty 5%"
 - **Hurts when:** one fixed rule — a plain `if` is clearer; long chains are hard to reason about and order-dependent.
 - **vs Strategy:** Strategy picks *one* algorithm; chain lets *many* handlers each take a turn.
 - **Interview line:** “Each handler decides whether to act and passes the request along — good for layered validation or discounts.”
+
+### Step 14 notes — Command
+
+**Problem:** the cashier adds items one by one and needs **undo** without scattering `add`/`remove` logic across the UI.
+
+**Solution:** each “add item” is a `Command` object with `execute()` and `undo()`. `OrderCommandInvoker` runs commands and keeps an undo stack.
+
+```
+POST /orders/draft          →  start empty draft
+POST /orders/draft/items    →  AddItemCommand.execute()
+POST /orders/draft/undo     →  pop stack, command.undo()
+POST /orders/draft/commit   →  persist final order
+```
+
+Example flow:
+```
+add Latte   →  total 14
+add Mocha   →  total 30
+undo        →  back to 14 (Mocha removed)
+commit      →  saved order with 1 item
+```
+
+- **Useful when:** undo/redo, macro actions, queueing or logging operations, decoupling UI from domain logic.
+- **Hurts when:** simple CRUD with no undo — extra classes for little gain.
+- **vs Memento (next):** Command stores *how* to reverse an action; Memento snapshots *state*.
+- **Interview line:** “Encapsulate an action as an object so you can execute, queue, log, or undo it.”
 
 ## How we work each pattern
 

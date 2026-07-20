@@ -63,6 +63,12 @@ public class Order {
 		items.add(item);
 	}
 
+	public void removeLastItem() {
+		if (!items.isEmpty()) {
+			items.remove(items.size() - 1);
+		}
+	}
+
 	public OrderStatus getStatus() {
 		return status;
 	}

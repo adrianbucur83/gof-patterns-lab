@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.interview.prep.patterns.adapter.LegacyPosOrderAdapter;
 import com.interview.prep.patterns.adapter.LegacyPosTicket;
 import com.interview.prep.patterns.bridge.BrewService;
+import com.interview.prep.patterns.command.DraftOrderService;
+import com.interview.prep.patterns.command.DraftOrderService.DraftOrderView;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -31,16 +33,18 @@ public class CoffeeShopController {
 	private final CoffeeShopFacade coffeeShopFacade;
 	private final DrinkAttributePool drinkAttributes;
 	private final LazyCoffeeMenuProxy coffeeMenu;
+	private final DraftOrderService draftOrderService;
 
 	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter,
 			BrewService brewService, CoffeeShopFacade coffeeShopFacade, DrinkAttributePool drinkAttributes,
-			LazyCoffeeMenuProxy coffeeMenu) {
+			LazyCoffeeMenuProxy coffeeMenu, DraftOrderService draftOrderService) {
 		this.orderService = orderService;
 		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
 		this.brewService = brewService;
 		this.coffeeShopFacade = coffeeShopFacade;
 		this.drinkAttributes = drinkAttributes;
 		this.coffeeMenu = coffeeMenu;
+		this.draftOrderService = draftOrderService;
 	}
 
 	@GetMapping("/health")
@@ -127,6 +131,32 @@ public class CoffeeShopController {
 	@PostMapping("/orders/{id}/reorder")
 	public Order reorder(@PathVariable Long id) {
 		return orderService.reorder(id);
+	}
+
+	@PostMapping("/orders/draft")
+	public DraftOrderView startDraft(@RequestBody DraftStartRequest request) {
+		return draftOrderService.startDraft(request.customerId());
+	}
+
+	@GetMapping("/orders/draft")
+	public DraftOrderView currentDraft() {
+		return draftOrderService.currentDraft();
+	}
+
+	@PostMapping("/orders/draft/items")
+	public DraftOrderView addDraftItem(@RequestBody DraftAddItemRequest request) {
+		int qty = request.quantity() == null ? 1 : request.quantity();
+		return draftOrderService.addItem(request.coffeeId(), qty);
+	}
+
+	@PostMapping("/orders/draft/undo")
+	public DraftOrderView undoDraftItem() {
+		return draftOrderService.undoLast();
+	}
+
+	@PostMapping("/orders/draft/commit")
+	public Order commitDraft(@RequestBody DraftCommitRequest request) {
+		return draftOrderService.commit(request.serviceStyle());
 	}
 
 	@PostMapping("/brew")
