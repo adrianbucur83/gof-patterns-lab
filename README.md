@@ -131,7 +131,7 @@ new CustomDrinkBuilder()
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
 | 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅ `pattern/10-facade` |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ✅ `pattern/11-flyweight` |
-| 12| Proxy       | Lazy-loaded menu              | ⬜     |
+| 12| Proxy       | Lazy-loaded menu              | ✅     |
 
 ### Step 6 notes — Adapter
 
@@ -240,6 +240,23 @@ Here the flyweight is **`Size(name, surcharge)`** and **`MilkType(name, surcharg
 - **Useful when:** intrinsic state is heavier than a string (glyphs, textures, pricing rules, config blobs).
 - **Hurts when:** it's just strings or enums — JVM/enum already handle that.
 - **Interview line:** “Flyweight shares immutable intrinsic state; if it's only a string, Java's pool or an enum is enough.”
+
+### Step 12 notes — Proxy
+
+**Simple idea:** stand-in object with the same interface; client doesn't know (or care) if it's the real thing.
+
+Here: `LazyCoffeeMenuProxy` implements `CoffeeMenu` but only hits `RealCoffeeMenu` (DB) on first `list()` call.
+
+```
+GET /menu/status  →  loaded: false   (app started, nobody opened menu yet)
+GET /coffees      →  loads + caches
+GET /menu/status  →  loaded: true, itemCount: 5
+```
+
+- **Useful when:** lazy init, access control, logging, remote calls — same interface as real object.
+- **Hurts when:** no extra behavior needed — call the real object directly.
+- **vs Decorator:** Decorator adds behavior; Proxy controls *access* to the real object.
+- **Interview line:** “Proxy stands in for something expensive or protected and loads/acts only when needed.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

@@ -17,6 +17,7 @@ import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.facade.CoffeeShopFacade;
 import com.interview.prep.patterns.flyweight.DrinkAttributePool;
+import com.interview.prep.patterns.proxy.LazyCoffeeMenuProxy;
 import com.interview.prep.patterns.service.OrderService;
 import com.interview.prep.patterns.service.OrderService.ComboSummary;
 
@@ -29,14 +30,17 @@ public class CoffeeShopController {
 	private final BrewService brewService;
 	private final CoffeeShopFacade coffeeShopFacade;
 	private final DrinkAttributePool drinkAttributes;
+	private final LazyCoffeeMenuProxy coffeeMenu;
 
 	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter,
-			BrewService brewService, CoffeeShopFacade coffeeShopFacade, DrinkAttributePool drinkAttributes) {
+			BrewService brewService, CoffeeShopFacade coffeeShopFacade, DrinkAttributePool drinkAttributes,
+			LazyCoffeeMenuProxy coffeeMenu) {
 		this.orderService = orderService;
 		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
 		this.brewService = brewService;
 		this.coffeeShopFacade = coffeeShopFacade;
 		this.drinkAttributes = drinkAttributes;
+		this.coffeeMenu = coffeeMenu;
 	}
 
 	@GetMapping("/health")
@@ -56,7 +60,12 @@ public class CoffeeShopController {
 
 	@GetMapping("/coffees")
 	public List<Coffee> coffees() {
-		return orderService.listCoffees();
+		return coffeeMenu.list();
+	}
+
+	@GetMapping("/menu/status")
+	public MenuProxyStatus menuStatus() {
+		return new MenuProxyStatus(coffeeMenu.isLoaded(), coffeeMenu.isLoaded() ? coffeeMenu.list().size() : 0);
 	}
 
 	@GetMapping("/coffees/{id}")
