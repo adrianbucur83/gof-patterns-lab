@@ -130,7 +130,7 @@ new CustomDrinkBuilder()
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
 | 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅ `pattern/10-facade` |
-| 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
+| 11| Flyweight   | Shared `Size` / `MilkType`    | ✅     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
 
 ### Step 6 notes — Adapter
@@ -221,6 +221,21 @@ Client  →  CoffeeShopFacade.quickOrder(1, 2)  →  OrderSubsystem  →  factor
 - **Useful when:** a subsystem has many moving parts and you want one simple front door.
 - **Hurts when:** the facade becomes a god object that knows everything — keep it thin.
 - **Interview line:** “Facade gives clients one simple method over a messy subsystem; it doesn't add business rules.”
+
+### Step 11 notes — Flyweight
+
+**Simple idea:** every custom drink says "medium" + "oat" — don't store thousands of duplicate strings/rules. Share one `Size` and one `MilkType` instance per value.
+
+```
+1000 drinks × "medium"  →  1 shared Size object in the pool
+1000 drinks × "oat"     →  1 shared MilkType object in the pool
+```
+
+`DrinkAttributePool` caches flyweights; `CustomDrinkBuilder` uses them. `GET /api/flyweight/stats` shows pool size.
+
+- **Useful when:** many objects share repeated intrinsic state (font glyphs, map tiles, size enums).
+- **Hurts when:** few instances or state is mostly unique — pool adds complexity for nothing.
+- **Interview line:** “Flyweight shares immutable state across many objects to save memory; extrinsic state stays outside.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

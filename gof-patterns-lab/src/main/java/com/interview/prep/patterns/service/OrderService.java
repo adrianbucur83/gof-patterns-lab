@@ -24,6 +24,7 @@ import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.domain.OrderLineItem;
 import com.interview.prep.patterns.domain.OrderStatus;
 import com.interview.prep.patterns.facade.CoffeeShopFacade;
+import com.interview.prep.patterns.flyweight.DrinkAttributePool;
 import com.interview.prep.patterns.repository.InMemoryStore;
 import com.interview.prep.patterns.web.ComboOrderRequest;
 import com.interview.prep.patterns.web.CreateOrderRequest;
@@ -38,14 +39,17 @@ public class OrderService {
 	private final ComboCatalog comboCatalog;
 	private final DrinkDecoratorFactory drinkDecorators;
 	private final CoffeeShopFacade coffeeShopFacade;
+	private final DrinkAttributePool drinkAttributes;
 
 	public OrderService(InMemoryStore store, ServingKitFactoryProvider servingKits,
-			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators, CoffeeShopFacade coffeeShopFacade) {
+			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators, CoffeeShopFacade coffeeShopFacade,
+			DrinkAttributePool drinkAttributes) {
 		this.store = store;
 		this.servingKits = servingKits;
 		this.comboCatalog = comboCatalog;
 		this.drinkDecorators = drinkDecorators;
 		this.coffeeShopFacade = coffeeShopFacade;
+		this.drinkAttributes = drinkAttributes;
 	}
 
 	public List<Customer> listCustomers() {
@@ -83,7 +87,7 @@ public class OrderService {
 	public Order placeCustomDrink(CustomDrinkOrderRequest request) {
 		Customer customer = getCustomer(request.customerId());
 
-		CustomDrinkBuilder builder = new CustomDrinkBuilder();
+		CustomDrinkBuilder builder = new CustomDrinkBuilder(drinkAttributes);
 		if (request.size() != null) {
 			builder.size(request.size());
 		}

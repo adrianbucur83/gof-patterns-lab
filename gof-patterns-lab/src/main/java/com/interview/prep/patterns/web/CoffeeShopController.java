@@ -16,6 +16,7 @@ import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.facade.CoffeeShopFacade;
+import com.interview.prep.patterns.flyweight.DrinkAttributePool;
 import com.interview.prep.patterns.service.OrderService;
 import com.interview.prep.patterns.service.OrderService.ComboSummary;
 
@@ -27,13 +28,15 @@ public class CoffeeShopController {
 	private final LegacyPosOrderAdapter legacyPosOrderAdapter;
 	private final BrewService brewService;
 	private final CoffeeShopFacade coffeeShopFacade;
+	private final DrinkAttributePool drinkAttributes;
 
 	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter,
-			BrewService brewService, CoffeeShopFacade coffeeShopFacade) {
+			BrewService brewService, CoffeeShopFacade coffeeShopFacade, DrinkAttributePool drinkAttributes) {
 		this.orderService = orderService;
 		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
 		this.brewService = brewService;
 		this.coffeeShopFacade = coffeeShopFacade;
+		this.drinkAttributes = drinkAttributes;
 	}
 
 	@GetMapping("/health")
@@ -64,6 +67,11 @@ public class CoffeeShopController {
 	@GetMapping("/combos")
 	public List<ComboSummary> combos() {
 		return orderService.listCombos();
+	}
+
+	@GetMapping("/flyweight/stats")
+	public FlyweightStats flyweightStats() {
+		return new FlyweightStats(drinkAttributes.cachedSizes(), drinkAttributes.cachedMilks());
 	}
 
 	@GetMapping("/orders")

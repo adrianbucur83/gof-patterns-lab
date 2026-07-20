@@ -2,16 +2,25 @@ package com.interview.prep.patterns.builder;
 
 import java.math.BigDecimal;
 
+import com.interview.prep.patterns.flyweight.DrinkAttributePool;
+import com.interview.prep.patterns.flyweight.MilkType;
+import com.interview.prep.patterns.flyweight.Size;
+
 /**
  * Builder: assemble a custom drink step by step, then {@link #build()}.
- * Avoids a telescoping constructor of optional extras.
+ * Uses {@link DrinkAttributePool} flyweights for size/milk instead of duplicating strings.
  */
 public final class CustomDrinkBuilder {
 
+	private final DrinkAttributePool attributes;
 	private String size = "medium";
 	private String milk = "whole";
 	private int shots = 1;
 	private boolean syrup;
+
+	public CustomDrinkBuilder(DrinkAttributePool attributes) {
+		this.attributes = attributes;
+	}
 
 	public CustomDrinkBuilder size(String size) {
 		this.size = size;
@@ -34,18 +43,18 @@ public final class CustomDrinkBuilder {
 	}
 
 	public CustomDrink build() {
-		BigDecimal price = new BigDecimal("10.00");
-		if ("large".equalsIgnoreCase(size)) {
-			price = price.add(new BigDecimal("2.00"));
-		}
-		if ("oat".equalsIgnoreCase(milk)) {
-			price = price.add(new BigDecimal("2.00"));
-		}
+		Size sizeFlyweight = attributes.size(size);
+		MilkType milkFlyweight = attributes.milk(milk);
+
+		BigDecimal price = new BigDecimal("10.00")
+				.add(sizeFlyweight.surcharge())
+				.add(milkFlyweight.surcharge());
 		price = price.add(new BigDecimal("1.50").multiply(BigDecimal.valueOf(shots - 1L)));
 		if (syrup) {
-			price = price.add(new BigDecimal("1.00"));
+		 price = price.add(new BigDecimal("1.00"));
 		}
-		String name = "Custom " + size + " (" + shots + " shot" + (shots == 1 ? "" : "s") + ")";
-		return new CustomDrink(name, size, milk, shots, syrup, price);
+
+		String name = "Custom " + sizeFlyweight.name() + " (" + shots + " shot" + (shots == 1 ? "" : "s") + ")";
+		return new CustomDrink(name, sizeFlyweight.name(), milkFlyweight.name(), shots, syrup, price);
 	}
 }
