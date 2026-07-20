@@ -129,7 +129,7 @@ new CustomDrinkBuilder()
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
-| 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅     |
+| 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅ `pattern/10-facade` |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
 
