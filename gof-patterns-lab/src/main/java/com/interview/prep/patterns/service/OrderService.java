@@ -23,31 +23,29 @@ import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
 import com.interview.prep.patterns.domain.OrderLineItem;
 import com.interview.prep.patterns.domain.OrderStatus;
-import com.interview.prep.patterns.factory.Drink;
-import com.interview.prep.patterns.factory.DrinkFactory;
+import com.interview.prep.patterns.facade.CoffeeShopFacade;
 import com.interview.prep.patterns.repository.InMemoryStore;
 import com.interview.prep.patterns.web.ComboOrderRequest;
 import com.interview.prep.patterns.web.CreateOrderRequest;
 import com.interview.prep.patterns.web.CustomDrinkOrderRequest;
 import com.interview.prep.patterns.web.DecoratedDrinkOrderRequest;
-import com.interview.prep.patterns.web.OrderItemRequest;
 
 @Service
 public class OrderService {
 
 	private final InMemoryStore store;
-	private final DrinkFactory drinkFactory;
 	private final ServingKitFactoryProvider servingKits;
 	private final ComboCatalog comboCatalog;
 	private final DrinkDecoratorFactory drinkDecorators;
+	private final CoffeeShopFacade coffeeShopFacade;
 
-	public OrderService(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits,
-			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators) {
+	public OrderService(InMemoryStore store, ServingKitFactoryProvider servingKits,
+			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators, CoffeeShopFacade coffeeShopFacade) {
 		this.store = store;
-		this.drinkFactory = drinkFactory;
 		this.servingKits = servingKits;
 		this.comboCatalog = comboCatalog;
 		this.drinkDecorators = drinkDecorators;
+		this.coffeeShopFacade = coffeeShopFacade;
 	}
 
 	public List<Customer> listCustomers() {
@@ -78,32 +76,7 @@ public class OrderService {
 	}
 
 	public Order placeOrder(CreateOrderRequest request) {
-		Customer customer = getCustomer(request.customerId());
-
-		Order order = new Order();
-		order.setCustomerId(customer.id());
-		order.setCustomerName(customer.name());
-		order.setStatus(OrderStatus.NEW);
-		order.setCreatedAt(LocalDateTime.now());
-
-		BigDecimal total = BigDecimal.ZERO;
-		for (OrderItemRequest itemRequest : request.items()) {
-			Coffee coffee = getCoffee(itemRequest.coffeeId());
-			Drink drink = drinkFactory.create(coffee);
-			OrderLineItem lineItem = new OrderLineItem(
-					coffee.id(), drink.name(), itemRequest.quantity(), drink.price());
-			order.addItem(lineItem);
-			total = total.add(lineItem.lineTotal());
-		}
-
-		ServingKitFactory kit = servingKits.get(request.serviceStyle());
-		Cup cup = kit.createCup();
-		LoyaltyPerk perk = kit.createLoyaltyPerk();
-		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
-		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
-
-		order.setTotal(total);
-		return store.saveOrder(order);
+		return coffeeShopFacade.placeOrder(request);
 	}
 
 	/** Build a custom drink step-by-step, then place it as a one-line order. */

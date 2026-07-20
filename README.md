@@ -129,7 +129,7 @@ new CustomDrinkBuilder()
 | 7 | Bridge      | Drink abstraction vs brewer   | ✅ `pattern/07-bridge` |
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
-| 10| Facade      | `OrderService.placeOrder()`   | ⬜     |
+| 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅     |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ⬜     |
 | 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
 
@@ -207,6 +207,20 @@ Syrup( OatMilk( ExtraShot( SimpleCoffee ) ) )
 - **Hurts when:** order of wrappers matters in confusing ways, or you need many queries into “what’s inside”.
 - **vs Builder:** Builder constructs once; Decorator adds behavior around an existing object.
 - **Interview line:** “Decorator stacks extras around an object without changing its class.”
+
+### Step 10 notes — Facade
+
+**Simple idea:** the customer doesn't care about DrinkFactory, ServingKitFactory, or the store — they just want a latte.
+
+```
+Client  →  CoffeeShopFacade.quickOrder(1, 2)  →  OrderSubsystem  →  factory + kits + store
+```
+
+`POST /api/orders/quick` with `{"customerId":1,"coffeeId":2}`.
+
+- **Useful when:** a subsystem has many moving parts and you want one simple front door.
+- **Hurts when:** the facade becomes a god object that knows everything — keep it thin.
+- **Interview line:** “Facade gives clients one simple method over a messy subsystem; it doesn't add business rules.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |

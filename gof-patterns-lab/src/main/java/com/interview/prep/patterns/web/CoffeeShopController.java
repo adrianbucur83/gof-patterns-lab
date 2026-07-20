@@ -15,6 +15,7 @@ import com.interview.prep.patterns.bridge.BrewService;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
+import com.interview.prep.patterns.facade.CoffeeShopFacade;
 import com.interview.prep.patterns.service.OrderService;
 import com.interview.prep.patterns.service.OrderService.ComboSummary;
 
@@ -25,12 +26,14 @@ public class CoffeeShopController {
 	private final OrderService orderService;
 	private final LegacyPosOrderAdapter legacyPosOrderAdapter;
 	private final BrewService brewService;
+	private final CoffeeShopFacade coffeeShopFacade;
 
 	public CoffeeShopController(OrderService orderService, LegacyPosOrderAdapter legacyPosOrderAdapter,
-			BrewService brewService) {
+			BrewService brewService, CoffeeShopFacade coffeeShopFacade) {
 		this.orderService = orderService;
 		this.legacyPosOrderAdapter = legacyPosOrderAdapter;
 		this.brewService = brewService;
+		this.coffeeShopFacade = coffeeShopFacade;
 	}
 
 	@GetMapping("/health")
@@ -76,6 +79,12 @@ public class CoffeeShopController {
 	@PostMapping("/orders")
 	public Order placeOrder(@RequestBody CreateOrderRequest request) {
 		return orderService.placeOrder(request);
+	}
+
+	@PostMapping("/orders/quick")
+	public Order quickOrder(@RequestBody QuickOrderRequest request) {
+		int qty = request.quantity() == null ? 1 : request.quantity();
+		return coffeeShopFacade.quickOrder(request.customerId(), request.coffeeId(), qty, request.serviceStyle());
 	}
 
 	@PostMapping("/orders/legacy")
