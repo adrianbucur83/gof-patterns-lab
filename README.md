@@ -131,7 +131,7 @@ new CustomDrinkBuilder()
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
 | 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅ `pattern/10-facade` |
 | 11| Flyweight   | Shared `Size` / `MilkType`    | ✅ `pattern/11-flyweight` |
-| 12| Proxy       | Lazy-loaded menu              | ✅     |
+| 12| Proxy       | Lazy-loaded menu              | ✅ `pattern/12-proxy` |
 
 ### Step 6 notes — Adapter
 
