@@ -7,8 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * Object pool: one shared {@link Size} / {@link MilkType} instance per value.
- * Thousands of drinks reuse the same "medium" + "oat" objects instead of duplicating strings + rules.
+ * Caches shared {@link Size} / {@link MilkType} flyweights (name + surcharge).
+ * Not for string dedup — Java's string pool / enums cover that.
+ * Point: bundle intrinsic pricing rules once instead of repeating if/else per drink.
  */
 @Component
 public class DrinkAttributePool {

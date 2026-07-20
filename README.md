@@ -130,8 +130,8 @@ new CustomDrinkBuilder()
 | 8 | Composite   | Combo = drink + pastry tree   | ✅ `pattern/08-composite` |
 | 9 | Decorator   | Extra shot / oat milk layers  | ✅ `pattern/09-decorator` |
 | 10| Facade      | `CoffeeShopFacade.quickOrder()` | ✅ `pattern/10-facade` |
-| 11| Flyweight   | Shared `Size` / `MilkType`    | ✅     |
-| 12| Proxy       | Lazy-loaded menu / auth       | ⬜     |
+| 11| Flyweight   | Shared `Size` / `MilkType`    | ✅ `pattern/11-flyweight` |
+| 12| Proxy       | Lazy-loaded menu              | ⬜     |
 
 ### Step 6 notes — Adapter
 
@@ -224,18 +224,22 @@ Client  →  CoffeeShopFacade.quickOrder(1, 2)  →  OrderSubsystem  →  factor
 
 ### Step 11 notes — Flyweight
 
-**Simple idea:** every custom drink says "medium" + "oat" — don't store thousands of duplicate strings/rules. Share one `Size` and one `MilkType` instance per value.
+**Simple idea:** share heavy *intrinsic* state across many drinks — not just the label.
+
+**Honest caveat:** Java already dedupes string *literals* in the constant pool, and `String.intern()` can dedupe dynamic strings. If your flyweight only wraps a `String`, you're probably reinventing the wheel — use an `enum` or plain strings.
+
+Here the flyweight is **`Size(name, surcharge)`** and **`MilkType(name, surcharge)`** — name *plus* pricing rule bundled once, not duplicated across every builder call:
 
 ```
-1000 drinks × "medium"  →  1 shared Size object in the pool
-1000 drinks × "oat"     →  1 shared MilkType object in the pool
+1000 custom drinks  →  1 shared Size("medium", 0.00) object
+                      →  not 1000 switch/if chains on "medium"
 ```
 
-`DrinkAttributePool` caches flyweights; `CustomDrinkBuilder` uses them. `GET /api/flyweight/stats` shows pool size.
+`DrinkAttributePool` caches those objects. `GET /api/flyweight/stats` shows how many distinct flyweights exist.
 
-- **Useful when:** many objects share repeated intrinsic state (font glyphs, map tiles, size enums).
-- **Hurts when:** few instances or state is mostly unique — pool adds complexity for nothing.
-- **Interview line:** “Flyweight shares immutable state across many objects to save memory; extrinsic state stays outside.”
+- **Useful when:** intrinsic state is heavier than a string (glyphs, textures, pricing rules, config blobs).
+- **Hurts when:** it's just strings or enums — JVM/enum already handle that.
+- **Interview line:** “Flyweight shares immutable intrinsic state; if it's only a string, Java's pool or an enum is enough.”
 
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |
