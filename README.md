@@ -261,7 +261,7 @@ GET /menu/status  →  loaded: true, itemCount: 5
 ### Behavioral (11)
 | # | Pattern              | Coffee-shop hook           | Status |
 |---|----------------------|----------------------------|--------|
-| 13| Chain of Responsibility | Discount rules chain    | ⬜     |
+| 13| Chain of Responsibility | Discount rules chain    | ✅ `pattern/13-chain-of-responsibility` |
 | 14| Command              | Undoable “add item”        | ⬜     |
 | 15| Interpreter          | Mini “size+shots” grammar  | ⬜     |
 | 16| Iterator             | Walk order line items      | ⬜     |
@@ -272,6 +272,27 @@ GET /menu/status  →  loaded: true, itemCount: 5
 | 21| Strategy             | Card / cash / wallet pay   | ⬜     |
 | 22| Template Method      | Brew algorithm skeleton    | ⬜     |
 | 23| Visitor              | Tax / nutrition on items   | ⬜     |
+
+### Step 13 notes — Chain of Responsibility
+
+**Problem:** discount rules grow (`if total > 25`, `if loyalty customer`, …) and every new promo edits the same method.
+
+**Solution:** each rule is a handler; they link into a chain. `DiscountChain` walks the chain before saving an order.
+
+```
+Order subtotal  →  LargeOrder (10% if ≥25)  →  Loyalty (5% for customer #1)  →  final total
+```
+
+Example — Ana (customer #1), 30 RON order:
+```
+30.00  →  −10% large  →  27.00  →  −5% loyalty  →  25.65
+order.discountApplied = "Large order 10%, Loyalty 5%"
+```
+
+- **Useful when:** several independent rules, optional handlers, or you want to add/remove promos without touching core checkout.
+- **Hurts when:** one fixed rule — a plain `if` is clearer; long chains are hard to reason about and order-dependent.
+- **vs Strategy:** Strategy picks *one* algorithm; chain lets *many* handlers each take a turn.
+- **Interview line:** “Each handler decides whether to act and passes the request along — good for layered validation or discounts.”
 
 ## How we work each pattern
 

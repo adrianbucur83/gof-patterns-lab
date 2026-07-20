@@ -14,6 +14,7 @@ import com.interview.prep.patterns.abstractfactory.ServingKitFactory;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
 import com.interview.prep.patterns.builder.CustomDrink;
 import com.interview.prep.patterns.builder.CustomDrinkBuilder;
+import com.interview.prep.patterns.chain.DiscountChain;
 import com.interview.prep.patterns.composite.ComboCatalog;
 import com.interview.prep.patterns.composite.MenuComponent;
 import com.interview.prep.patterns.decorator.DrinkDecoratorFactory;
@@ -40,16 +41,18 @@ public class OrderService {
 	private final DrinkDecoratorFactory drinkDecorators;
 	private final CoffeeShopFacade coffeeShopFacade;
 	private final DrinkAttributePool drinkAttributes;
+	private final DiscountChain discountChain;
 
 	public OrderService(InMemoryStore store, ServingKitFactoryProvider servingKits,
 			ComboCatalog comboCatalog, DrinkDecoratorFactory drinkDecorators, CoffeeShopFacade coffeeShopFacade,
-			DrinkAttributePool drinkAttributes) {
+			DrinkAttributePool drinkAttributes, DiscountChain discountChain) {
 		this.store = store;
 		this.servingKits = servingKits;
 		this.comboCatalog = comboCatalog;
 		this.drinkDecorators = drinkDecorators;
 		this.coffeeShopFacade = coffeeShopFacade;
 		this.drinkAttributes = drinkAttributes;
+		this.discountChain = discountChain;
 	}
 
 	public List<Customer> listCustomers() {
@@ -116,13 +119,13 @@ public class OrderService {
 		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
 		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
 
-		return store.saveOrder(order);
+		return persist(order);
 	}
 
 	/** Reorder: clone an existing order via Prototype ({@link Order#copyAsNew()}). */
 	public Order reorder(Long orderId) {
 		Order prototype = getOrder(orderId);
-		return store.saveOrder(prototype.copyAsNew());
+		return persist(prototype.copyAsNew());
 	}
 
 	public List<ComboSummary> listCombos() {
@@ -153,7 +156,7 @@ public class OrderService {
 		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
 		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
 
-		return store.saveOrder(order);
+		return persist(order);
 	}
 
 	private MenuComponent resolveCombo(String name) {
@@ -186,6 +189,11 @@ public class OrderService {
 		order.setCup(cup.material() + (cup.hasLid() ? " + lid" : ""));
 		order.setLoyaltyPerk(perk.channel() + " +" + perk.points() + " pts");
 
+		return persist(order);
+	}
+
+	private Order persist(Order order) {
+		discountChain.apply(order);
 		return store.saveOrder(order);
 	}
 }

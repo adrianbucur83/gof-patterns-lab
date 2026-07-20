@@ -16,6 +16,7 @@ public class Order {
 	private LocalDateTime createdAt;
 	private String cup;
 	private String loyaltyPerk;
+	private String discountApplied;
 
 	public Order() {
 	}
@@ -100,6 +101,14 @@ public class Order {
 
 	public void setLoyaltyPerk(String loyaltyPerk) {
 		this.loyaltyPerk = loyaltyPerk;
+	}
+
+	public String getDiscountApplied() {
+		return discountApplied;
+	}
+
+	public void setDiscountApplied(String discountApplied) {
+		this.discountApplied = discountApplied;
 	}
 
 	/**

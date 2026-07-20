@@ -10,6 +10,7 @@ import com.interview.prep.patterns.abstractfactory.LoyaltyPerk;
 import com.interview.prep.patterns.abstractfactory.ServiceStyle;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactory;
 import com.interview.prep.patterns.abstractfactory.ServingKitFactoryProvider;
+import com.interview.prep.patterns.chain.DiscountChain;
 import com.interview.prep.patterns.domain.Coffee;
 import com.interview.prep.patterns.domain.Customer;
 import com.interview.prep.patterns.domain.Order;
@@ -29,11 +30,14 @@ class OrderSubsystem {
 	private final InMemoryStore store;
 	private final DrinkFactory drinkFactory;
 	private final ServingKitFactoryProvider servingKits;
+	private final DiscountChain discountChain;
 
-	OrderSubsystem(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits) {
+	OrderSubsystem(InMemoryStore store, DrinkFactory drinkFactory, ServingKitFactoryProvider servingKits,
+			DiscountChain discountChain) {
 		this.store = store;
 		this.drinkFactory = drinkFactory;
 		this.servingKits = servingKits;
+		this.discountChain = discountChain;
 	}
 
 	Customer findCustomer(Long id) {
@@ -75,6 +79,7 @@ class OrderSubsystem {
 		if (order.getTotal() == null) {
 			order.setTotal(BigDecimal.ZERO);
 		}
+		discountChain.apply(order);
 		return store.saveOrder(order);
 	}
 }
