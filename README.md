@@ -263,15 +263,15 @@ GET /menu/status  →  loaded: true, itemCount: 5
 |---|----------------------|----------------------------|--------|
 | 13| Chain of Responsibility | Discount rules chain    | ✅ `pattern/13-chain-of-responsibility` |
 | 14| Command              | Undoable “add item”        | ✅ `pattern/14-command` |
-| 15| Interpreter          | Mini “size+shots” grammar  | ⬜     |
-| 16| Iterator             | Walk order line items      | ⬜     |
-| 17| Mediator             | Order hub vs barista/cash  | ⬜     |
-| 18| Memento              | Undo order edits           | ⬜     |
-| 19| Observer             | Order status notifications | ⬜     |
-| 20| State                | Order: NEW → PAID → READY  | ⬜     |
-| 21| Strategy             | Card / cash / wallet pay   | ⬜     |
-| 22| Template Method      | Brew algorithm skeleton    | ⬜     |
-| 23| Visitor              | Tax / nutrition on items   | ⬜     |
+| 15| Interpreter          | Mini “size+shots” grammar  | ✅ `pattern/15-interpreter` |
+| 16| Iterator             | Walk order line items      | ✅ `pattern/16-iterator` |
+| 17| Mediator             | Order hub vs barista/cash  | ✅ `pattern/17-mediator` |
+| 18| Memento              | Undo order edits           | ✅ `pattern/18-memento` |
+| 19| Observer             | Order status notifications | ✅ `pattern/19-observer` |
+| 20| State                | Order: NEW → PAID → READY  | ✅ `pattern/20-state` |
+| 21| Strategy             | Card / cash / wallet pay   | ✅ `pattern/21-strategy` |
+| 22| Template Method      | Brew algorithm skeleton    | ✅ `pattern/22-template-method` |
+| 23| Visitor              | Tax / nutrition on items   | ✅ `pattern/23-visitor` |
 
 ### Step 13 notes — Chain of Responsibility
 
@@ -319,6 +319,143 @@ commit      →  saved order with 1 item
 - **Hurts when:** simple CRUD with no undo — extra classes for little gain.
 - **vs Memento (next):** Command stores *how* to reverse an action; Memento snapshots *state*.
 - **Interview line:** “Encapsulate an action as an object so you can execute, queue, log, or undo it.”
+
+### Step 15 notes — Interpreter
+
+**Problem:** cashiers type shorthand (`L2`, `medium+1`) and you need structured size/shots without a pile of `split`/`switch` in the controller.
+
+**Solution:** `DrinkSpecInterpreter` parses a tiny grammar into a `DrinkSpec`, then the custom-drink builder builds the order.
+
+```
+"L2"        →  size=large, shots=2
+"medium+1"  →  size=medium, shots=1
+POST /orders/interpreted  { "spec": "L2", "customerId": 1, ... }
+```
+
+- **Useful when:** a small domain language users type repeatedly.
+- **Hurts when:** JSON fields are enough — don’t invent a grammar for two parameters.
+- **Interview line:** “Interpreter turns a mini-language into objects; skip it if a DTO already expresses the same data.”
+
+### Step 16 notes — Iterator
+
+**Problem:** receipt printing shouldn’t care how the order stores its list.
+
+**Solution:** `OrderItemIterator` walks line items; `ReceiptPrinter` uses only `hasNext`/`next`.
+
+```
+GET /orders/{id}/receipt  →  text lines via iterator + total
+```
+
+- **Useful when:** custom traversal (skip, filter, nested structures) or hiding collection internals.
+- **Hurts when:** a plain `for` over `List` is clearer — Java already has iterators.
+- **Interview line:** “Iterator provides sequential access without exposing the underlying collection.”
+
+### Step 17 notes — Mediator
+
+**Problem:** cashier and barista shouldn’t call each other’s APIs — status chaos.
+
+**Solution:** `OrderFloorMediator` is the hub; `CashierStation` / `BaristaStation` only talk to it.
+
+```
+Cashier.pay → Mediator.markPaid → PAID
+Barista.prepare → Mediator → PREPARING
+Barista.ready → Mediator → READY
+```
+
+- **Useful when:** many colleagues interact and you want one place for workflow rules.
+- **Hurts when:** only two objects — direct calls are simpler; god-mediator risk.
+- **Interview line:** “Mediator centralizes colleague communication so they stay loosely coupled.”
+
+### Step 18 notes — Memento
+
+**Problem:** Command undoes the *last action*; sometimes you need to restore a full draft *snapshot*.
+
+**Solution:** `OrderMemento` captures items+total; caretaker stacks checkpoints before each edit.
+
+```
+POST /orders/memento-draft/items  →  save memento, then add
+POST /orders/memento-draft/undo   →  restore previous snapshot
+```
+
+- **Useful when:** undo needs prior full state (editors, wizards), not reverse of one operation.
+- **Hurts when:** Command undo is enough — mementos cost memory.
+- **vs Command:** Command stores *how* to reverse; Memento stores *what* the state was.
+- **Interview line:** “Memento snapshots state so you can restore without breaking encapsulation.”
+
+### Step 19 notes — Observer
+
+**Problem:** when status changes, customer SMS and kitchen board both need to know — without hard-wiring them into the state machine forever.
+
+**Solution:** `OrderStatusPublisher` notifies `CustomerNotifier` and `KitchenDisplay`.
+
+```
+status NEW→PAID  →  observers fire
+GET /notifications  →  drain event log
+```
+
+- **Useful when:** multiple listeners, open/closed for new subscribers.
+- **Hurts when:** one caller — just invoke it; watch notification storms.
+- **Interview line:** “Observer broadcasts state changes to interested listeners without tight coupling.”
+
+### Step 20 notes — State
+
+**Problem:** `if (status == NEW) … else if (PAID)` grows and invalid jumps slip through.
+
+**Solution:** each status is an `OrderState` object; illegal transitions throw.
+
+```
+NEW → pay → PAID → prepare → PREPARING → ready → READY → complete → COMPLETED
+POST /orders/{id}/advance  { "action": "prepare" }
+```
+
+- **Useful when:** behavior depends heavily on current status with clear allowed moves.
+- **Hurts when:** two statuses and one transition — an enum + switch is enough.
+- **Interview line:** “State puts per-status behavior in objects so transitions stay explicit and safe.”
+
+### Step 21 notes — Strategy
+
+**Problem:** card vs cash vs wallet payment logic shouldn’t live in one `if/else` forever.
+
+**Solution:** `PaymentStrategy` implementations; `PaymentProcessor` picks by name.
+
+```
+POST /orders/{id}/pay  { "method": "CARD" }  →  note + NEW→PAID via State
+```
+
+- **Useful when:** interchangeable algorithms selected at runtime.
+- **Hurts when:** one payment path — strategy classes are ceremony.
+- **vs State:** Strategy picks *how* to do something; State is *where* you are in a lifecycle.
+- **Interview line:** “Strategy swaps algorithms behind a common interface — pick one at runtime.”
+
+### Step 22 notes — Template Method
+
+**Problem:** espresso and filter brew share the same steps (grind → extract → finish) with different details.
+
+**Solution:** abstract `BrewRecipe.brew()` is `final`; subclasses fill in the steps.
+
+```
+POST /brew/recipe  { "drinkName": "Latte", "style": "ESPRESSO" }
+```
+
+- **Useful when:** shared algorithm skeleton, varying steps (same class hierarchy).
+- **Hurts when:** steps diverge totally — composition/Strategy fits better.
+- **vs Strategy:** Template Method uses inheritance; Strategy uses composition.
+- **Interview line:** “Template Method defines the skeleton in a base class; subclasses override the steps.”
+
+### Step 23 notes — Visitor
+
+**Problem:** tax and nutrition walks over menu items without stuffing both into every item class.
+
+**Solution:** items `accept(visitor)`; `TaxVisitor` / `NutritionVisitor` accumulate results.
+
+```
+GET /analytics/menu
+GET /analytics/orders/{id}
+```
+
+- **Useful when:** many unrelated operations over a stable object structure.
+- **Hurts when:** the element hierarchy changes often — every visitor breaks; or you only have one operation.
+- **Interview line:** “Visitor adds operations to a structure without changing the element classes.”
 
 ## How we work each pattern
 

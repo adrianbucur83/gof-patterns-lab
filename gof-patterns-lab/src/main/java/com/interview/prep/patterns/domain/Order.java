@@ -17,6 +17,7 @@ public class Order {
 	private String cup;
 	private String loyaltyPerk;
 	private String discountApplied;
+	private String paymentMethod;
 
 	public Order() {
 	}
@@ -69,6 +70,11 @@ public class Order {
 		}
 	}
 
+	public void replaceItems(List<OrderLineItem> newItems) {
+		items.clear();
+		items.addAll(newItems);
+	}
+
 	public OrderStatus getStatus() {
 		return status;
 	}
@@ -115,6 +121,14 @@ public class Order {
 
 	public void setDiscountApplied(String discountApplied) {
 		this.discountApplied = discountApplied;
+	}
+
+	public String getPaymentMethod() {
+		return paymentMethod;
+	}
+
+	public void setPaymentMethod(String paymentMethod) {
+		this.paymentMethod = paymentMethod;
 	}
 
 	/**
