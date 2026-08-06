@@ -26,6 +26,18 @@ cd gof-patterns-lab
 ./mvnw spring-boot:run
 ```
 
+## Baseline (plain POJOs)
+
+Branch **`pattern/00-baseline`** is Step 0 — domain POJOs, in-memory store, REST API, and intentional `if/else` pricing in `OrderService`. No GoF patterns yet.
+
+Compare any pattern to it:
+
+```bash
+git diff pattern/00-baseline..pattern/01-factory-method
+git diff pattern/00-baseline..pattern/14-command
+# …or any pattern/NN-* branch
+```
+
 ## Pattern roadmap (23 GoF)
 
 Reference: [GeeksforGeeks — GoF Design Patterns](https://www.geeksforgeeks.org/system-design/gang-of-four-gof-design-patterns/)
